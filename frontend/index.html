@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Price Intelligence System</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+            text-align: center;
+            padding-top: 50px;
+        }
+
+        .container {
+            background: white;
+            width: 400px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+
+        button {
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            width: 100%;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        img {
+            margin-top: 15px;
+            max-width: 100%;
+            border-radius: 8px;
+        }
+
+        .result {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Upload Product Image</h2>
+
+    <input type="file" id="imageInput" accept="image/*">
+    <button onclick="uploadImage()">Upload</button>
+
+    <img id="preview" style="display:none;" />
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+function uploadImage() {
+
+    const fileInput = document.getElementById("imageInput");
+    const file = fileInput.files[0];
+
+    if (!file) {
+        alert("Please select an image");
+        return;
+    }
+
+    // Show image preview
+    const preview = document.getElementById("preview");
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+
+    const formData = new FormData();
+    formData.append("image", file);
+
+    fetch("http://localhost:5000/api/upload-image", {
+        method: "POST",
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        if (data.error) {
+            document.getElementById("result").innerHTML =
+                "<span style='color:red'>" + data.error + "</span>";
+        } else {
+            document.getElementById("result").innerHTML =
+                "Prediction: " + data.prediction +
+                "<br>Confidence: " + data.confidence;
+        }
+    })
+    .catch(error => {
+        document.getElementById("result").innerHTML =
+            "<span style='color:red'>Backend connection failed</span>";
+    });
+}
+</script>
+
+</body>
+</html>
